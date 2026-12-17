@@ -1029,7 +1029,7 @@ create_user_dirs() {
 copy_wallpapers() {
   print_msg "Copying the wallpapers to ${WALLPAPERS_DEST}"
   mkdir -p "${WALLPAPERS_DEST}"
-  cp -rT "${WALLPAPERS_SRC}" "${WALLPAPERS_DEST}"
+  cp -RT "${WALLPAPERS_SRC}" "${WALLPAPERS_DEST}"
 }
 
 # Merges dots/ into the home directory, which covers ~/.config, ~/.local/bin

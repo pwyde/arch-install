@@ -459,7 +459,7 @@ validate_secure_boot() {
     # Four bytes of EFI variable attributes, then the state byte.
     state=$(od -An -t u1 -j 4 -N 1 "${sb_var}" 2>/dev/null | tr -d '[:space:]')
   elif command -v bootctl >/dev/null 2>&1; then
-    sb_line=$(bootctl status 2>/dev/null | grep -m1 "Secure Boot:" || true)
+    sb_line=$(grep -m1 "Secure Boot:" < <(bootctl status 2>/dev/null) || true)
     case "${sb_line}" in
       *enabled*) state=1 ;;
       *disabled*) state=0 ;;
@@ -1462,7 +1462,7 @@ configure_plymouth() {
   # change. --no-preserve gives root-owned files 0644 and directories 0755.
   print_msg "Installing Plymouth theme"
   install -d -m 0755 "${theme_dir}"
-  cp -rT --no-preserve=mode,ownership "${PLYMOUTH_THEME_SRC}" "${theme_dir}"
+  cp -RT --no-preserve=mode,ownership "${PLYMOUTH_THEME_SRC}" "${theme_dir}"
   install -D -m 0644 "${PLYMOUTHD_CONF_SRC}" /mnt/etc/plymouth/plymouthd.conf
 
   print_msg "Installing Plymouth kernel parameters"
