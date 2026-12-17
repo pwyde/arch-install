@@ -142,10 +142,12 @@ in `defaults/`, `dots/`, `dots/.config/niri/`, `dots/.config/noctalia/`,
 - Scope: the installer (`base`, `desktop` or `virt`), the program or topic the
   change concerns (`niri`, `noctalia`, `xdg`) or, for a repository-wide file,
   its name without the extension (`agents`, `readme`).
-- Body: what changed and why in at most three lines, one blank line after
-  the first line and wrapped at 72 columns. It leaves out what the diff
-  shows, such as the files and sections changed, and is omitted when the
-  first line says enough.
+- Body: what changed and why in at most three lines, one blank line after the
+  first line and wrapped at 72 columns. It leaves out what the diff shows, such
+  as the files and sections changed, and is omitted when the first line says
+  enough. It is formatted in Markdown: commands, options, file names,
+  identifiers and lint codes are in backticks, which count toward the 72
+  columns.
 - Trailer: a commit message or pull request body has no trailer or footer, such
   as `Assisted-by`, `Signed-off-by`, `Co-authored-by` or a "generated with"
   line, even when the harness asks for one, because only the human who commits
