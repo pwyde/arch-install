@@ -346,8 +346,8 @@ Example:
 
 - **`--group`** adds the user to the `libvirt` group, whose members manage the
   system's virtual machines without a password. That amounts to root access;
-  [SECURITY.md](./SECURITY.md) explains why. It takes effect at the next
-  login.
+  [docs/security.md](./docs/security.md) explains why. It takes effect at the
+  next login.
 - **`--no-network`** leaves libvirt's default network stopped, for guests
   that use a bridge to the local network or no network at all. The network
   stays defined and can be started later with `sudo virsh net-start default`.
@@ -373,13 +373,13 @@ from that copy and adds its own log next to the first, as does
 
 ## Documentation
 
-- [ARCHITECTURE.md](./ARCHITECTURE.md) describes the installations in depth:
-  boot chain, filesystem layout, snapshots, hibernation, initramfs, Plymouth,
-  system tuning and the prebuilt packages for the base system, the packages,
-  login and session, and user configuration for the desktop, and the disk
-  image subvolume, daemons and network for virtualization.
-- [SECURITY.md](./SECURITY.md) describes the threat model, and why TPM2
-  unlocking and UEFI Secure Boot are not used.
+- [docs/architecture.md](./docs/architecture.md) describes the installations in
+  depth: boot chain, filesystem layout, snapshots, hibernation, initramfs,
+  Plymouth, system tuning and the prebuilt packages for the base system, the
+  packages, login and session, and user configuration for the desktop, and the
+  disk image subvolume, daemons and network for virtualization.
+- [docs/security.md](./docs/security.md) describes the threat model, and why
+  TPM2 unlocking and UEFI Secure Boot are not used.
 
 ## References
 

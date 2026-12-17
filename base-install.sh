@@ -86,7 +86,7 @@ readonly YELLOW=$'\033[93m'
 readonly WHITE=$'\033[1;97m'
 readonly NO_COLOR=$'\033[0m'
 
-# Size of the EFI System Partition; ARCHITECTURE.md explains the choice.
+# Size of the EFI System Partition; docs/architecture.md explains the choice.
 readonly ESP_SIZE_MIB=2048
 
 # ESP mount options. FAT has no permission bits; the mount supplies them: files
@@ -169,8 +169,8 @@ readonly LIMINE_TOOL_CONF_SRC="${SCRIPT_DIR}/etc/limine-entry-tool.d/50-arch.con
 readonly REFLECTOR_CONF_SRC="${SCRIPT_DIR}/etc/xdg/reflector/reflector.conf"
 readonly ORPHANS_HOOK_SRC="${SCRIPT_DIR}/etc/pacman.d/hooks/log-orphans.hook"
 # Prebuilt AUR packages. They are compiled with GraalVM native-image, which is
-# too heavy to run during an install; ARCHITECTURE.md describes how to rebuild
-# them.
+# too heavy to run during an install; docs/architecture.md describes how to
+# rebuild them.
 readonly LIMINE_PKG_SRC="${SCRIPT_DIR}/packages"
 readonly LIMINE_PKGS=(limine-mkinitcpio-hook limine-snapper-sync)
 
@@ -789,7 +789,7 @@ validate_repository() {
     if [[ ! -f "${pkg_files[0]}" ]]; then
       print_error "Missing prebuilt package:" \
         "${LIMINE_PKG_SRC}/${pkg_name}-*.pkg.tar.zst"
-      print_error "See ARCHITECTURE.md for how to build it."
+      print_error "See docs/architecture.md for how to build it."
       exit 1
     fi
     if ((${#pkg_files[@]} > 1)); then

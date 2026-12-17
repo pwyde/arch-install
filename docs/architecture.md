@@ -3,8 +3,8 @@
 This document describes how `base-install.sh` builds the installed system, how
 `desktop-install.sh` adds the desktop to it, how `virt-install.sh` adds virtual
 machines and the reasoning behind the design decisions of each.
-[README.md](./README.md) covers installation and usage;
-[SECURITY.md](./SECURITY.md) covers the threat model.
+[README.md](../README.md) covers installation and usage;
+[security.md](./security.md) covers the threat model.
 
 ## Contents
 
@@ -38,15 +38,16 @@ machines and the reasoning behind the design decisions of each.
 
 | Path | Contents |
 | --- | --- |
-| [`assets/wallpapers/`](./assets/wallpapers/) | Wallpapers, copied to `~/Pictures/Wallpapers` by `desktop-install.sh` |
-| [`base-install.sh`](./base-install.sh) | The base installer, described in this document |
-| [`defaults/`](./defaults/) | Files installed elsewhere: the Limine configuration, the Plymouth theme, the Snapper configuration, the system-sleep hook and the user's bashrc. The greeter configuration and the niri session entry are installed by `desktop-install.sh` |
-| [`desktop-install.sh`](./desktop-install.sh) | The desktop installer, run on the installed system |
-| [`dots/`](./dots/) | Desktop configuration under `.config/` and `.local/`, copied to the user's home directory by `desktop-install.sh` |
-| [`etc/`](./etc/) | Configuration files, installed to the same path under `/etc`. `vim/xdg.vim` is appended to `/etc/vimrc`. The `greetd`, `pam.d/greetd`, `fonts/` and `nftables.d/` files are installed by `desktop-install.sh`, and `conf.d/libvirt-guests` by `virt-install.sh` |
+| [`assets/wallpapers/`](../assets/wallpapers/) | Wallpapers, copied to `~/Pictures/Wallpapers` by `desktop-install.sh` |
+| [`base-install.sh`](../base-install.sh) | The base installer, described in this document |
+| [`defaults/`](../defaults/) | Files installed elsewhere: the Limine configuration, the Plymouth theme, the Snapper configuration, the system-sleep hook and the user's bashrc. The greeter configuration and the niri session entry are installed by `desktop-install.sh` |
+| [`desktop-install.sh`](../desktop-install.sh) | The desktop installer, run on the installed system |
+| [`docs/`](./) | This document and [`security.md`](./security.md), the threat model and the hardening of the running system |
+| [`dots/`](../dots/) | Desktop configuration under `.config/` and `.local/`, copied to the user's home directory by `desktop-install.sh` |
+| [`etc/`](../etc/) | Configuration files, installed to the same path under `/etc`. `vim/xdg.vim` is appended to `/etc/vimrc`. The `greetd`, `pam.d/greetd`, `fonts/` and `nftables.d/` files are installed by `desktop-install.sh`, and `conf.d/libvirt-guests` by `virt-install.sh` |
 | `logs/` | Installation logs, created at run time and excluded from version control |
-| [`packages/`](./packages/) | Prebuilt AUR packages; see [Prebuilt Packages](#prebuilt-packages) |
-| [`virt-install.sh`](./virt-install.sh) | The virtualization installer, run on the installed system |
+| [`packages/`](../packages/) | Prebuilt AUR packages; see [Prebuilt Packages](#prebuilt-packages) |
+| [`virt-install.sh`](../virt-install.sh) | The virtualization installer, run on the installed system |
 
 Files containing `@HOSTNAME@`, `@USERNAME@`, `@LOCALE@`, `@ROOT_UUID@` or
 `@REFLECTOR_COUNTRY@` are templates; `base-install.sh` substitutes the values
@@ -170,7 +171,7 @@ TRIM is enabled here deliberately.
 
 [Limine](https://wiki.archlinux.org/title/Limine) is installed from the
 official repositories, with its global settings from
-[`defaults/limine/limine.conf`](./defaults/limine/limine.conf).
+[`defaults/limine/limine.conf`](../defaults/limine/limine.conf).
 `limine-mkinitcpio-hook` and `limine-snapper-sync` follow (see
 [Prebuilt Packages](#prebuilt-packages)). The first deploys Limine to the ESP,
 builds the UKIs and writes their boot entries; the second adds an entry for
@@ -198,14 +199,14 @@ the same FAT partition, and there is no separate `/efi`.
   because an initramfs can carry secrets such as a LUKS keyfile.
 - **The kernel command line is embedded in the UKI.** It is assembled from
   every file in `/etc/cmdline.d/`:
-  [`10-root.conf`](./etc/cmdline.d/10-root.conf) for the root and LUKS
+  [`10-root.conf`](../etc/cmdline.d/10-root.conf) for the root and LUKS
   parameters and `zswap.enabled=0`, as zram already compresses swap in RAM;
   `30-resume.conf`, which the installer writes, for hibernation; and the
-  remaining files from [`etc/cmdline.d/`](./etc/cmdline.d/) for the RTC alarm,
+  remaining files from [`etc/cmdline.d/`](../etc/cmdline.d/) for the RTC alarm,
   the console and the splash. Limine chainloads the UKI with `protocol: efi`
   and supplies no command line of its own to the default entries. Without
   Secure Boot, the UKI would accept one; see
-  [SECURITY.md](./SECURITY.md#limitations).
+  [security.md](./security.md#limitations).
 - **The paths are those `limine-entry-tool` uses.** It derives
   `${ESP_PATH}/EFI/limine/limine_x64.efi`, `${ESP_PATH}/EFI/BOOT/BOOTX64.EFI`
   and `${ESP_PATH}/limine.conf`, none of which is configurable. UKI names
@@ -228,7 +229,7 @@ the same FAT partition, and there is no separate `/efi`.
 Secure Boot is **not** used, and the installer refuses to run while it is
 enabled: nothing installed is signed, and the firmware would reject the
 bootloader. TPM2 unlocking is not used either. Both decisions are explained in
-[SECURITY.md](./SECURITY.md).
+[security.md](./security.md).
 
 #### Boot Screen Colors
 
@@ -236,7 +237,7 @@ The Limine menu and the Plymouth splash use the Arch Linux colors on a black
 background. Arch publishes no formal color scheme; the accent is the blue of
 the official logo, and the gray matches archlinux.org.
 
-| Color | Limine ([`limine.conf`](./defaults/limine/limine.conf)) | Plymouth theme |
+| Color | Limine ([`limine.conf`](../defaults/limine/limine.conf)) | Plymouth theme |
 | --- | --- | --- |
 | `#000000` | `term_background`, `backdrop`, palette black | Window background |
 | `#1793D1` | `interface_help_color` (help keys) | Progress bar |
@@ -252,7 +253,7 @@ makes the selection bar `#999999` rather than the accent color.
 ### Initramfs
 
 `HOOKS` is set by the drop-in
-[`etc/mkinitcpio.conf.d/hooks.conf`](./etc/mkinitcpio.conf.d/hooks.conf),
+[`etc/mkinitcpio.conf.d/hooks.conf`](../etc/mkinitcpio.conf.d/hooks.conf),
 leaving `/etc/mkinitcpio.conf` as the package ships it. Drop-ins are read
 after the main file, and this `HOOKS` takes precedence.
 
@@ -308,7 +309,7 @@ from a live image.
 - **`snapper -c root create-config /`** runs after the base system is
   installed and creates the `/.snapshots` subvolume.
 - **The retention policy** comes from
-  [`defaults/snapper/root`](./defaults/snapper/root): five snapshots and no
+  [`defaults/snapper/root`](../defaults/snapper/root): five snapshots and no
   timeline. Snapshots are taken by `snap-pac` around pacman transactions
   rather than on a schedule; each menu entry corresponds to an upgrade.
 - **The kernel command line is mirrored to `/etc/default/limine`.**
@@ -319,7 +320,7 @@ from a live image.
   source of truth; after a change there, the mirror must be updated and
   `limine-mkinitcpio` run.
 - **Settings for `limine-entry-tool`** are in
-  [`etc/limine-entry-tool.d/50-arch.conf`](./etc/limine-entry-tool.d/50-arch.conf).
+  [`etc/limine-entry-tool.d/50-arch.conf`](../etc/limine-entry-tool.d/50-arch.conf).
   `MAX_SNAPSHOT_ENTRIES=6` allows for the sixth snapshot that exists briefly
   before Snapper's cleanup removes the oldest.
 
@@ -328,7 +329,7 @@ from a live image.
 `limine-mkinitcpio-hook` and `limine-snapper-sync` are available only in the
 AUR, and both compile with GraalVM `native-image`, which requires a toolchain
 download of about 250 MB and several GB of RAM. They are therefore built once
-and committed to [`packages/`](./packages/), then installed with `pacman -U`,
+and committed to [`packages/`](../packages/), then installed with `pacman -U`,
 which resolves their runtime dependencies from the official repositories.
 
 Once installed, they are ordinary AUR packages, listed by `pacman -Qm`. They
@@ -374,7 +375,7 @@ keyboard-backlight hook.
 - **`/swap/swapfile`**, created with `btrfs filesystem mkswapfile` and sized
   to total RAM.
 - **An fstab entry at `pri=0`**, below the priority of 100 set in
-  [`etc/systemd/zram-generator.conf.d/90-zram.conf`](./etc/systemd/zram-generator.conf.d/90-zram.conf).
+  [`etc/systemd/zram-generator.conf.d/90-zram.conf`](../etc/systemd/zram-generator.conf.d/90-zram.conf).
   Everyday swapping stays in compressed RAM, and the swapfile is effectively
   reserved for hibernation images.
 - **`resume=` and `resume_offset=`** in `/etc/cmdline.d/30-resume.conf`,
@@ -382,10 +383,10 @@ keyboard-backlight hook.
   map-swapfile`, as it must be physical and relative to the unlocked LUKS
   device.
 - **`rtc_cmos.use_acpi_alarm=1`** from
-  [`etc/cmdline.d/20-rtc-alarm.conf`](./etc/cmdline.d/20-rtc-alarm.conf), on
+  [`etc/cmdline.d/20-rtc-alarm.conf`](../etc/cmdline.d/20-rtc-alarm.conf), on
   systems that suspend with s2idle. It is required for suspend-then-hibernate.
 - **The
-  [`keyboard-backlight`](./defaults/systemd/system-sleep/keyboard-backlight)
+  [`keyboard-backlight`](../defaults/systemd/system-sleep/keyboard-backlight)
   system-sleep hook**, installed to `/usr/lib/systemd/system-sleep/`. It turns
   the keyboard backlight off before hibernation, as the keyboard controller on
   some ASUS laptops otherwise blocks the S4 power-off. It writes to sysfs
@@ -410,12 +411,12 @@ The boot splash consists of:
 
 - **The `arch-linux` theme** (display name "Arch Linux"), installed to
   `/usr/share/plymouth/themes/arch-linux/` from
-  [`defaults/plymouth/arch-linux/`](./defaults/plymouth/arch-linux/). It is
+  [`defaults/plymouth/arch-linux/`](../defaults/plymouth/arch-linux/). It is
   derived from an MIT-licensed theme and recolored to the Arch Linux colors.
   The installer checks that the theme files are present before any change to
   the disk.
 - **`Theme=arch-linux`** in `/etc/plymouth/plymouthd.conf`, installed from
-  [`etc/plymouth/plymouthd.conf`](./etc/plymouth/plymouthd.conf). The theme
+  [`etc/plymouth/plymouthd.conf`](../etc/plymouth/plymouthd.conf). The theme
   name contains no space, as `plymouth-set-default-theme` uses it unquoted in
   paths.
 - **The `plymouth` mkinitcpio hook**; see [Initramfs](#initramfs).
@@ -423,9 +424,9 @@ The boot splash consists of:
 
   | File | Parameters | Purpose |
   | --- | --- | --- |
-  | [`80-initramfs-async.conf`](./etc/cmdline.d/80-initramfs-async.conf) | `initramfs_async=0` | Avoids a kernel 7.1 race in which Plymouth exits before it can read `/proc/cmdline`, and an encrypted boot falls back to a text prompt |
-  | [`85-console.conf`](./etc/cmdline.d/85-console.conf) | `console=tty0` | Without any `console=`, systemd-stub appends a serial console whenever the firmware's `ConOut` includes a serial port, as it always does under QEMU with OVMF. Plymouth then forces details mode, and the LUKS prompt falls back to plain text |
-  | [`90-splash.conf`](./etc/cmdline.d/90-splash.conf) | `quiet splash loglevel=0 systemd.show_status=false rd.udev.log_level=0 vt.global_cursor_default=0` | Starts Plymouth and keeps kernel, systemd and udev output off the screen |
+  | [`80-initramfs-async.conf`](../etc/cmdline.d/80-initramfs-async.conf) | `initramfs_async=0` | Avoids a kernel 7.1 race in which Plymouth exits before it can read `/proc/cmdline`, and an encrypted boot falls back to a text prompt |
+  | [`85-console.conf`](../etc/cmdline.d/85-console.conf) | `console=tty0` | Without any `console=`, systemd-stub appends a serial console whenever the firmware's `ConOut` includes a serial port, as it always does under QEMU with OVMF. Plymouth then forces details mode, and the LUKS prompt falls back to plain text |
+  | [`90-splash.conf`](../etc/cmdline.d/90-splash.conf) | `quiet splash loglevel=0 systemd.show_status=false rd.udev.log_level=0 vt.global_cursor_default=0` | Starts Plymouth and keeps kernel, systemd and udev output off the screen |
 
 Integration with the rest of the system:
 
@@ -440,7 +441,7 @@ Integration with the rest of the system:
   initramfs, and Plymouth reads the passphrase with that layout. A layout
   without Latin letters, such as Russian or Greek, would make a Latin
   passphrase impossible to type. The local hook
-  [`etc/initcpio/install/vconsole-latin`](./etc/initcpio/install/vconsole-latin)
+  [`etc/initcpio/install/vconsole-latin`](../etc/initcpio/install/vconsole-latin)
   replaces the initramfs copy of `vconsole.conf` with one that sets
   `XKBLAYOUT=us` for such layouts. The installed system's `vconsole.conf` is
   not modified, and the check runs on every rebuild.
@@ -458,7 +459,7 @@ asks for the logos to be used in their standard form.
 
 ### System Tuning
 
-Kernel parameters are set by drop-ins in [`etc/sysctl.d/`](./etc/sysctl.d/).
+Kernel parameters are set by drop-ins in [`etc/sysctl.d/`](../etc/sysctl.d/).
 Arch's `/usr/lib/sysctl.d/10-arch.conf` already raises the inotify limits and
 `vm.max_map_count`, and systemd's `50-default.conf` covers several hardening
 defaults; only settings those files omit are included.
@@ -474,7 +475,7 @@ defaults; only settings those files omit are included.
 
 - **BBR requires its module first.** sysctl cannot select a congestion
   control algorithm the kernel has not registered;
-  [`etc/modules-load.d/bbr.conf`](./etc/modules-load.d/bbr.conf) loads
+  [`etc/modules-load.d/bbr.conf`](../etc/modules-load.d/bbr.conf) loads
   `tcp_bbr`.
 - **Reverse path filtering uses the glob form** `net.ipv4.conf.*.rp_filter`
   rather than `conf.all`. The kernel applies the maximum of `conf.all` and the
@@ -491,18 +492,18 @@ Further systemd and service configuration:
 
 | Area | Configuration |
 | --- | --- |
-| Core dumps | [`etc/systemd/coredump.conf.d/`](./etc/systemd/coredump.conf.d/) disables them with `Storage=none` and `ProcessSizeMax=0`, as a dump holds the memory of the crashed process, including keys and passphrases. |
-| Firewall | [`etc/nftables.conf`](./etc/nftables.conf) replaces the package's file. Incoming traffic is dropped except replies, loopback, ICMP, DHCPv6 replies and DHCP and DNS requests that arrive on libvirt's `virbr*` bridges; SSH is accepted from local network addresses only, the private IPv4 ranges and IPv6 unique local and link-local addresses. Files in `/etc/nftables.d/` add rules to the chain for local networks. The file replaces only its own table, `inet firewall`, which leaves the tables of libvirt, Docker and Podman in place, and filters neither outgoing nor forwarded traffic. The bridge rule is in the main chain because a guest's DHCP request comes from `0.0.0.0`, outside the local ranges, and because the accept rules in libvirt's own table cannot override this table's drop. `verify_installation` checks the ruleset with `nft -c`. |
-| Index rebuilds | Drop-ins in [`man-db.timer.d/`](./etc/systemd/system/man-db.timer.d/) and [`plocate-updatedb.timer.d/`](./etc/systemd/system/plocate-updatedb.timer.d/) move both timers from midnight to late morning, without the catch-up run after a missed slot. The packages enable the timers themselves. |
-| IPv6 | Enabled, with rotating privacy addresses from [`10-ipv6-privacy.conf`](./etc/NetworkManager/conf.d/10-ipv6-privacy.conf). |
-| Journal | [`etc/systemd/journald.conf.d/`](./etc/systemd/journald.conf.d/) caps the journal at 500M instead of 10% of the filesystem, which holds about a month of logs. |
-| Locate index | A drop-in in [`plocate-updatedb.service.d/`](./etc/systemd/system/plocate-updatedb.service.d/) indexes the Btrfs subvolumes, which `updatedb` skips as bind mounts by default, and excludes `/.snapshots`. The run is skipped on battery. `/etc/updatedb.conf` is left untouched, as pacman tracks it as a backup file. |
-| Mirror list | `reflector.timer` rewrites `/etc/pacman.d/mirrorlist` weekly with [`etc/xdg/reflector/reflector.conf`](./etc/xdg/reflector/reflector.conf), which replaces the package's file: of the 20 most recently synchronized HTTPS mirrors in the country of the time zone, the five with the highest download rate. The country code comes from `/usr/share/zoneinfo/zone.tab`; a time zone without an entry there, such as `UTC` or an alias such as `US/Eastern`, loses the country line, and the download rate alone decides. Until the first run, the system keeps the mirror list that `pacstrap` copied from the ISO. |
-| Orphaned packages | The pacman hook [`etc/pacman.d/hooks/log-orphans.hook`](./etc/pacman.d/hooks/log-orphans.hook) lists, after every transaction, the dependencies that no installed package requires or optionally requires, with the command that removes them. It removes nothing itself. |
+| Core dumps | [`etc/systemd/coredump.conf.d/`](../etc/systemd/coredump.conf.d/) disables them with `Storage=none` and `ProcessSizeMax=0`, as a dump holds the memory of the crashed process, including keys and passphrases. |
+| Firewall | [`etc/nftables.conf`](../etc/nftables.conf) replaces the package's file. Incoming traffic is dropped except replies, loopback, ICMP, DHCPv6 replies and DHCP and DNS requests that arrive on libvirt's `virbr*` bridges; SSH is accepted from local network addresses only, the private IPv4 ranges and IPv6 unique local and link-local addresses. Files in `/etc/nftables.d/` add rules to the chain for local networks. The file replaces only its own table, `inet firewall`, which leaves the tables of libvirt, Docker and Podman in place, and filters neither outgoing nor forwarded traffic. The bridge rule is in the main chain because a guest's DHCP request comes from `0.0.0.0`, outside the local ranges, and because the accept rules in libvirt's own table cannot override this table's drop. `verify_installation` checks the ruleset with `nft -c`. |
+| Index rebuilds | Drop-ins in [`man-db.timer.d/`](../etc/systemd/system/man-db.timer.d/) and [`plocate-updatedb.timer.d/`](../etc/systemd/system/plocate-updatedb.timer.d/) move both timers from midnight to late morning, without the catch-up run after a missed slot. The packages enable the timers themselves. |
+| IPv6 | Enabled, with rotating privacy addresses from [`10-ipv6-privacy.conf`](../etc/NetworkManager/conf.d/10-ipv6-privacy.conf). |
+| Journal | [`etc/systemd/journald.conf.d/`](../etc/systemd/journald.conf.d/) caps the journal at 500M instead of 10% of the filesystem, which holds about a month of logs. |
+| Locate index | A drop-in in [`plocate-updatedb.service.d/`](../etc/systemd/system/plocate-updatedb.service.d/) indexes the Btrfs subvolumes, which `updatedb` skips as bind mounts by default, and excludes `/.snapshots`. The run is skipped on battery. `/etc/updatedb.conf` is left untouched, as pacman tracks it as a backup file. |
+| Mirror list | `reflector.timer` rewrites `/etc/pacman.d/mirrorlist` weekly with [`etc/xdg/reflector/reflector.conf`](../etc/xdg/reflector/reflector.conf), which replaces the package's file: of the 20 most recently synchronized HTTPS mirrors in the country of the time zone, the five with the highest download rate. The country code comes from `/usr/share/zoneinfo/zone.tab`; a time zone without an entry there, such as `UTC` or an alias such as `US/Eastern`, loses the country line, and the download rate alone decides. Until the first run, the system keeps the mirror list that `pacstrap` copied from the ISO. |
+| Orphaned packages | The pacman hook [`etc/pacman.d/hooks/log-orphans.hook`](../etc/pacman.d/hooks/log-orphans.hook) lists, after every transaction, the dependencies that no installed package requires or optionally requires, with the command that removes them. It removes nothing itself. |
 | Package cache | `paccache.timer` from `pacman-contrib` removes cached package files weekly and keeps the three newest versions of each package, the default in `/etc/conf.d/pacman-contrib`. |
-| Shutdown | Three drop-ins under [`etc/systemd/`](./etc/systemd/) lower `DefaultTimeoutStopSec` to 5 s for system and user services, and `TimeoutStopSec` of `user@.service` from 120 s to 10 s. Units that declare their own timeout keep it. |
-| sshd | A drop-in in [`etc/ssh/sshd_config.d/`](./etc/ssh/sshd_config.d/) allows key authentication only, refuses root and limits `AllowUsers` to the account the installer creates. Remote login requires a public key installed from the console first. `Ciphers`, `KexAlgorithms` and `MACs` are not set, leaving OpenSSH's defaults, which lead with hybrid post-quantum key exchange. |
-| Wi-Fi | Power save is disabled by [`20-wifi-powersave.conf`](./etc/NetworkManager/conf.d/20-wifi-powersave.conf); it adds latency on an idle link, and some Intel firmware drops the connection while the radio sleeps. |
+| Shutdown | Three drop-ins under [`etc/systemd/`](../etc/systemd/) lower `DefaultTimeoutStopSec` to 5 s for system and user services, and `TimeoutStopSec` of `user@.service` from 120 s to 10 s. Units that declare their own timeout keep it. |
+| sshd | A drop-in in [`etc/ssh/sshd_config.d/`](../etc/ssh/sshd_config.d/) allows key authentication only, refuses root and limits `AllowUsers` to the account the installer creates. Remote login requires a public key installed from the console first. `Ciphers`, `KexAlgorithms` and `MACs` are not set, leaving OpenSSH's defaults, which lead with hybrid post-quantum key exchange. |
+| Wi-Fi | Power save is disabled by [`20-wifi-powersave.conf`](../etc/NetworkManager/conf.d/20-wifi-powersave.conf); it adds latency on an idle link, and some Intel firmware drops the connection while the radio sleeps. |
 
 Enabled services: `systemd-resolved`, `systemd-timesyncd`, zram swap, `sshd`,
 `NetworkManager`, `nftables`, `fstrim.timer`, `paccache.timer`,
@@ -517,11 +518,11 @@ specification, which keeps the home directory free of dotfiles.
 
 | File | Purpose |
 | --- | --- |
-| [`00-xdg.sh`](./etc/profile.d/00-xdg.sh) | Sets `XDG_CONFIG_HOME`, `XDG_DATA_HOME`, `XDG_STATE_HOME` and `XDG_CACHE_HOME` to the specification's defaults for every login shell, and moves the Python history, Cargo, rustup, npm's cache and the readline configuration into them |
-| [`10-defaults.sh`](./etc/profile.d/10-defaults.sh) | Sets `EDITOR`, `VISUAL`, `PAGER`, `LESS` and colored man pages; a value already set is kept |
-| [`bashrc`](./defaults/bash/bashrc) | The user's bashrc, installed to `~/.config/bash/bashrc` |
-| [`xdg.vim`](./etc/vim/xdg.vim) | Appended to `/etc/vimrc`; moves Vim's `viminfo` to the state directory and netrw's files to the data directory |
-| [`zz-xdg-bash.sh`](./etc/profile.d/zz-xdg-bash.sh) | Loads `~/.config/bash/bashrc` in bash login shells, and keeps the history in `~/.local/state/bash/` |
+| [`00-xdg.sh`](../etc/profile.d/00-xdg.sh) | Sets `XDG_CONFIG_HOME`, `XDG_DATA_HOME`, `XDG_STATE_HOME` and `XDG_CACHE_HOME` to the specification's defaults for every login shell, and moves the Python history, Cargo, rustup, npm's cache and the readline configuration into them |
+| [`10-defaults.sh`](../etc/profile.d/10-defaults.sh) | Sets `EDITOR`, `VISUAL`, `PAGER`, `LESS` and colored man pages; a value already set is kept |
+| [`bashrc`](../defaults/bash/bashrc) | The user's bashrc, installed to `~/.config/bash/bashrc` |
+| [`xdg.vim`](../etc/vim/xdg.vim) | Appended to `/etc/vimrc`; moves Vim's `viminfo` to the state directory and netrw's files to the data directory |
+| [`zz-xdg-bash.sh`](../etc/profile.d/zz-xdg-bash.sh) | Loads `~/.config/bash/bashrc` in bash login shells, and keeps the history in `~/.local/state/bash/` |
 
 - **The profile scripts run in name order.** `00-xdg.sh` runs first, so the
   other `profile.d` files can rely on its variables, and `zz-xdg-bash.sh` runs
@@ -535,7 +536,7 @@ specification, which keeps the home directory free of dotfiles.
   0700. less and Python write their history there, and neither creates the
   directory.
 
-sudo is configured by drop-ins in [`etc/sudoers.d/`](./etc/sudoers.d/),
+sudo is configured by drop-ins in [`etc/sudoers.d/`](../etc/sudoers.d/),
 installed with mode 0440:
 
 | File | Setting |
@@ -544,7 +545,7 @@ installed with mode 0440:
 | `01-timeout` | No timeout on the password prompt; cached credentials stay valid for 60 minutes |
 | `02-passwd-tries` | Ten password attempts before sudo gives up |
 
-[`etc/hosts`](./etc/hosts) maps the hostname to `127.0.1.1`, as
+[`etc/hosts`](../etc/hosts) maps the hostname to `127.0.1.1`, as
 Debian-derived systems do, for software that resolves its own name on a
 machine without a permanent IP address.
 
@@ -648,7 +649,7 @@ does not support.
   service is enabled, not started: starting it during the installation would
   stop `getty@tty1`, and with it a login session on that terminal.
 - **The greeter configuration is rendered** from
-  [`defaults/noctalia-greeter/greeter.toml`](./defaults/noctalia-greeter/greeter.toml).
+  [`defaults/noctalia-greeter/greeter.toml`](../defaults/noctalia-greeter/greeter.toml).
   The keyboard layout and the first display given with `--display`,
   `--scale` or `--position` replace its placeholders; a setting not given
   loses its line, and without any display option the `[output]` section is
@@ -659,12 +660,12 @@ does not support.
   with `WLR_NO_HARDWARE_CURSORS=1`. wlroots otherwise draws the cursor upside
   down on the virtio-gpu cursor plane.
 - **KWallet is unlocked at login.** The repository's
-  [`etc/pam.d/greetd`](./etc/pam.d/greetd) adds `pam_kwallet5`, which opens
+  [`etc/pam.d/greetd`](../etc/pam.d/greetd) adds `pam_kwallet5`, which opens
   the wallet with the login password. The Secret Service, and with it
   Noctalia's encrypted storage, then finds an unlocked collection. Both lines
   are optional, which keeps login working if the module fails.
 - **The niri session logs to the journal.** The session entry in
-  [`defaults/wayland-sessions/niri.desktop`](./defaults/wayland-sessions/niri.desktop)
+  [`defaults/wayland-sessions/niri.desktop`](../defaults/wayland-sessions/niri.desktop)
   runs `niri-session` through `systemd-cat`. Installed to
   `/usr/local/share/wayland-sessions/`, it takes precedence over the
   package's entry of the same name.
@@ -680,11 +681,11 @@ does not support.
   so the service runs before the first login.
 - **fish is the login shell.** fish does not read `/etc/profile`, which sets
   the environment of login shells through `/etc/profile.d/`.
-  [`00-profile.fish`](./dots/.config/fish/conf.d/00-profile.fish) runs it in
+  [`00-profile.fish`](../dots/.config/fish/conf.d/00-profile.fish) runs it in
   bash and imports the result, which also gives the niri session the XDG
   variables and the default programs.
 - **The systemd user manager receives its own environment** from
-  [`dots/.config/environment.d/`](./dots/.config/environment.d/). Programs
+  [`dots/.config/environment.d/`](../dots/.config/environment.d/). Programs
   started through D-Bus, such as the KDE Wallet dialogs and the KDE portal's
   file dialogs, do not inherit niri's environment and read it from there
   instead, for example the Qt theme and the VSCodium data location.
@@ -696,13 +697,13 @@ does not support.
 
 | Destination | Source | Purpose |
 | --- | --- | --- |
-| `/etc/chromium/policies/managed/noctalia-color.json` | Noctalia's `chromium-based` template, through `pkexec` on its first application | Chromium's theme color; owned by the user, as described in [SECURITY.md](./SECURITY.md) |
-| `/etc/fonts/conf.d/50-generic-families.conf` | [`etc/fonts/conf.d/50-generic-families.conf`](./etc/fonts/conf.d/50-generic-families.conf) | The fonts for sans-serif, serif, monospace and `system-ui`, which web pages mostly rely on |
-| `/etc/greetd/config.toml` | [`etc/greetd/config.toml`](./etc/greetd/config.toml) | Starts the greeter on the first virtual terminal |
-| `/etc/nftables.d/kdeconnect.nft` | [`etc/nftables.d/kdeconnect.nft`](./etc/nftables.d/kdeconnect.nft) | KDE Connect's ports 1714 to 1764, open to local networks; takes effect where `/etc/nftables.conf` includes the directory, as the one from `base-install.sh` does |
-| `/etc/pam.d/greetd` | [`etc/pam.d/greetd`](./etc/pam.d/greetd) | Unlocks KWallet at login |
-| `/usr/local/share/wayland-sessions/niri.desktop` | [`defaults/wayland-sessions/niri.desktop`](./defaults/wayland-sessions/niri.desktop) | The niri session, logging to the journal |
-| `/var/lib/noctalia-greeter/greeter.toml` | [`defaults/noctalia-greeter/greeter.toml`](./defaults/noctalia-greeter/greeter.toml) | Keyboard layout and display of the login screen |
+| `/etc/chromium/policies/managed/noctalia-color.json` | Noctalia's `chromium-based` template, through `pkexec` on its first application | Chromium's theme color; owned by the user, as described in [security.md](./security.md) |
+| `/etc/fonts/conf.d/50-generic-families.conf` | [`etc/fonts/conf.d/50-generic-families.conf`](../etc/fonts/conf.d/50-generic-families.conf) | The fonts for sans-serif, serif, monospace and `system-ui`, which web pages mostly rely on |
+| `/etc/greetd/config.toml` | [`etc/greetd/config.toml`](../etc/greetd/config.toml) | Starts the greeter on the first virtual terminal |
+| `/etc/nftables.d/kdeconnect.nft` | [`etc/nftables.d/kdeconnect.nft`](../etc/nftables.d/kdeconnect.nft) | KDE Connect's ports 1714 to 1764, open to local networks; takes effect where `/etc/nftables.conf` includes the directory, as the one from `base-install.sh` does |
+| `/etc/pam.d/greetd` | [`etc/pam.d/greetd`](../etc/pam.d/greetd) | Unlocks KWallet at login |
+| `/usr/local/share/wayland-sessions/niri.desktop` | [`defaults/wayland-sessions/niri.desktop`](../defaults/wayland-sessions/niri.desktop) | The niri session, logging to the journal |
+| `/var/lib/noctalia-greeter/greeter.toml` | [`defaults/noctalia-greeter/greeter.toml`](../defaults/noctalia-greeter/greeter.toml) | Keyboard layout and display of the login screen |
 | Bluetooth service | `systemctl enable --now bluetooth.service` | BlueZ, started at boot when an adapter is present |
 | Power profiles service | `systemctl enable --now power-profiles-daemon.service` | `power-profiles-daemon`, started at boot |
 | Login shell | `chsh` | fish for the installing user |
@@ -710,17 +711,17 @@ does not support.
 
 ### User Configuration
 
-[`dots/`](./dots/) is merged into the home directory file by file with
+[`dots/`](../dots/) is merged into the home directory file by file with
 `cp --parents`, except the `AGENTS.md` files, which describe the repository to
 coding agents. Files from the repository replace files of the same name, and
 every other file is left in place. A symbolic link of the same name is replaced
 by the file, which leaves its target unchanged, while a linked directory is
 followed and receives the files. The wallpapers in
-[`assets/wallpapers/`](./assets/wallpapers/) are copied to
+[`assets/wallpapers/`](../assets/wallpapers/) are copied to
 `~/Pictures/Wallpapers`, after `xdg-user-dirs-update` has created the XDG user
 directories.
 
-- **niri** reads [`config.kdl`](./dots/.config/niri/config.kdl), which includes
+- **niri** reads [`config.kdl`](../dots/.config/niri/config.kdl), which includes
   the files in `config.d/` in numbered order: input, layout, window rules,
   environment, startup, animations, key bindings, layer rules and
   `90-user-extra.kdl` for local additions. niri starts Noctalia, the KWallet
@@ -735,12 +736,12 @@ directories.
   `gtk-3.0/settings.ini` to `org.gnome.desktop.interface`, where dconf stores
   them in `~/.config/dconf/user`.
 - **XDG desktop portals** are assigned per interface in
-  [`niri-portals.conf`](./dots/.config/xdg-desktop-portal/niri-portals.conf):
+  [`niri-portals.conf`](../dots/.config/xdg-desktop-portal/niri-portals.conf):
   GNOME for screen capture, KDE for file dialogs and settings, KWallet for
   secrets, GTK for permission dialogs and notifications, and GNOME, then GTK,
   for the rest.
 - **Default applications** are set in
-  [`mimeapps.list`](./dots/.config/mimeapps.list): Firefox for the web,
+  [`mimeapps.list`](../dots/.config/mimeapps.list): Firefox for the web,
   Gwenview for images, Haruna for video, Okular for PDF, LibreOffice for
   office documents, Kate for text and Ark for archives.
 - **Neovim's plugins are installed ahead of the first start.** A headless
@@ -755,9 +756,9 @@ directories.
   errors and crashes on some of the niri files.
 - **Claude Code keeps its configuration in the XDG directory.** The installers
   do not install the program, but
-  [`10-claude.conf`](./dots/.config/environment.d/10-claude.conf) sets
+  [`10-claude.conf`](../dots/.config/environment.d/10-claude.conf) sets
   `CLAUDE_CONFIG_DIR` to `~/.config/claude` for the niri session, and
-  [`20-claude.fish`](./dots/.config/fish/conf.d/20-claude.fish) sets it for
+  [`20-claude.fish`](../dots/.config/fish/conf.d/20-claude.fish) sets it for
   shells outside the session, such as SSH logins.
 - **Claude Code sends no telemetry.** The same two files set
   `DISABLE_TELEMETRY`, `DO_NOT_TRACK`, `DISABLE_ERROR_REPORTING`,
@@ -767,26 +768,26 @@ directories.
   features that depend on them are unavailable. Other command-line tools honor
   `DO_NOT_TRACK` as well.
 - **fish's line editing** is set in
-  [`10-editing.fish`](./dots/.config/fish/conf.d/10-editing.fish):
+  [`10-editing.fish`](../dots/.config/fish/conf.d/10-editing.fish):
   Ctrl+Backspace, Ctrl+Left and Ctrl+Right work on path components, Ctrl+Delete
   removes a word, and each prompt merges the history of other running shells.
 - **less** takes its options from
-  [`10-less.fish`](./dots/.config/fish/conf.d/10-less.fish), which replaces the
+  [`10-less.fish`](../dots/.config/fish/conf.d/10-less.fish), which replaces the
   `-R` that `/etc/profile.d/10-defaults.sh` sets for every user.
 - **Tab opens fzf after `cd`, `cat`, `ls` and the eza aliases.**
-  [`20-fzf-complete.fish`](./dots/.config/fish/conf.d/20-fzf-complete.fish)
+  [`20-fzf-complete.fish`](../dots/.config/fish/conf.d/20-fzf-complete.fish)
   takes the list from fish's own completions. Other commands, options and tokens
   with a variable, glob, brace expansion or command substitution keep the normal
   completion.
 - **`rm` asks before larger removals.**
-  [`20-rm.fish`](./dots/.config/fish/conf.d/20-rm.fish) adds `-I` in interactive
-  shells, which asks once before removing more than three files or removing
-  recursively. A later `-f`, as in `rm -rf`, removes without asking.
+  [`20-rm.fish`](../dots/.config/fish/conf.d/20-rm.fish) adds `-I` in
+  interactive shells, which asks once before removing more than three files or
+  removing recursively. A later `-f`, as in `rm -rf`, removes without asking.
 - **Web apps** are managed by the commands in
-  [`dots/.local/bin/`](./dots/.local/bin/). `webapp-install` creates a
+  [`dots/.local/bin/`](../dots/.local/bin/). `webapp-install` creates a
   desktop entry that opens a site through `webapp-launch`, in a Chromium window
   without tabs or address bar, with the site's icon; `webapp-remove` deletes
-  one. [`05-path.fish`](./dots/.config/fish/conf.d/05-path.fish) adds
+  one. [`05-path.fish`](../dots/.config/fish/conf.d/05-path.fish) adds
   `~/.local/bin` to `PATH`.
 
 ### Keyboard and Displays
@@ -802,7 +803,7 @@ anything is installed, and applied after the configuration has been copied.
   against the symbol a key produces without Shift or AltGr. With `se`, five
   of the default bindings use symbols that need a modifier; the installer
   replaces them with the alternatives marked "Swedish:" in
-  [`70-binds.kdl`](./dots/.config/niri/config.d/70-binds.kdl).
+  [`70-binds.kdl`](../dots/.config/niri/config.d/70-binds.kdl).
 - **Displays are checked in `/sys/class/drm`.** Each connector must exist and
   have a monitor attached, and a resolution must be one that the monitor
   reports. The kernel lists no refresh rates, which leaves the rate
@@ -893,7 +894,7 @@ repositories, so it uses pacman rather than paru.
   its NAT rules in its own nftables table.
 - **Running guests are shut down with the host.** `libvirt-guests.service`
   shuts them down cleanly, with the settings in
-  [`etc/conf.d/libvirt-guests`](./etc/conf.d/libvirt-guests): no guest is
+  [`etc/conf.d/libvirt-guests`](../etc/conf.d/libvirt-guests): no guest is
   started at boot beyond those marked for autostart, and each guest has the
   seconds of `--shutdown-timeout`, 120 by default, to shut down. The package
   default would suspend guests, which writes their memory to disk. The unit
@@ -903,7 +904,7 @@ repositories, so it uses pacman rather than paru.
   libvirt package's Polkit rule lets members of the `libvirt` group manage the
   system's virtual machines without a password. Without `--group`, the
   installer adds no user to the group, so virt-manager and `virsh` ask for
-  administrator authentication; [SECURITY.md](./SECURITY.md) explains why.
+  administrator authentication; [security.md](./security.md) explains why.
   `--group` adds the installing user with `usermod -aG`, which takes effect at
   the next login.
 
@@ -911,7 +912,7 @@ repositories, so it uses pacman rather than paru.
 
 | Destination | Source | Purpose |
 | --- | --- | --- |
-| `/etc/conf.d/libvirt-guests` | [`etc/conf.d/libvirt-guests`](./etc/conf.d/libvirt-guests) | Clean shutdown of running guests with the host |
+| `/etc/conf.d/libvirt-guests` | [`etc/conf.d/libvirt-guests`](../etc/conf.d/libvirt-guests) | Clean shutdown of running guests with the host |
 | `/etc/fstab` | Entry appended by `create_images_subvolume` | Mounts `@libvirt-images` at `/var/lib/libvirt/images` |
 | Btrfs subvolume | `btrfs subvolume create` | `@libvirt-images`, without copy-on-write |
 | libvirt daemons | `systemctl enable` and `systemctl start` | The five modular daemons and their sockets |

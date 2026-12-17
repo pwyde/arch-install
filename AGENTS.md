@@ -7,16 +7,16 @@ desktop: a secure, consistent and reproducible system without manual setup.
 
 | Path | Role |
 | --- | --- |
-| [`ARCHITECTURE.md`](ARCHITECTURE.md) | The design of the installers and the reasoning behind it |
-| `assets/` | Assets that the installers copy; see Repository Layout in [`ARCHITECTURE.md`](ARCHITECTURE.md#repository-layout) |
+| `assets/` | Assets that the installers copy; see Repository Layout in [`docs/architecture.md`](docs/architecture.md#repository-layout) |
 | `base-install.sh` | Runs as root from the Arch Linux ISO; erases a disk and installs the base system |
-| `defaults/` | Installed to other locations; see Repository Layout in [`ARCHITECTURE.md`](ARCHITECTURE.md#repository-layout) |
+| `defaults/` | Installed to other locations; see Repository Layout in [`docs/architecture.md`](docs/architecture.md#repository-layout) |
 | `desktop-install.sh` | Runs as the regular user on an installed system; installs the desktop with paru and copies `dots/` |
+| [`docs/architecture.md`](docs/architecture.md) | The design of the installers and the reasoning behind it |
+| [`docs/security.md`](docs/security.md) | The threat model and the hardening of the running system |
 | `dots/` | Merged into `$HOME` by `desktop-install.sh` |
 | `etc/` | Installed to the same path under `/etc` |
 | `logs/` | Created at run time and ignored by Git |
 | `packages/` | Prebuilt AUR packages, installed by `base-install.sh`; never edited or built by hand |
-| [`SECURITY.md`](SECURITY.md) | The threat model and the hardening of the running system |
 | `virt-install.sh` | Runs as the regular user on an installed system; installs QEMU/KVM and libvirt |
 
 Read the `AGENTS.md` in a directory before changing files in it. They exist
@@ -41,7 +41,8 @@ in `defaults/`, `dots/`, `dots/.config/niri/`, `dots/.config/noctalia/`,
   code lines (not fish comments) and lines that hold a literal path, URL or
   identifier that cannot be split.
 - Comments state why, briefly, and only where the code does not show it.
-  Extended reasoning belongs in `ARCHITECTURE.md` or the configuration file.
+  Extended reasoning belongs in `docs/architecture.md` or the configuration
+  file.
 
 ### Installer Structure
 
@@ -49,7 +50,7 @@ in `defaults/`, `dots/`, `dots/.config/niri/`, `dots/.config/noctalia/`,
   another. `desktop-install.sh` and `virt-install.sh` refuse to run as root
   and work on any Arch Linux system with a sudo-capable user, plus paru for
   `desktop-install.sh`, which uses `sudo` only for the system-wide steps in
-  `ARCHITECTURE.md` (Login and Session, System-Wide Files) and puts user
+  `docs/architecture.md` (Login and Session, System-Wide Files) and puts user
   configuration under `$HOME`, in XDG locations where the program supports
   them; all changes of `virt-install.sh` are system-wide and use `sudo`.
 - `main` calls one function per step: option parsing, every check that can
@@ -107,9 +108,9 @@ in `defaults/`, `dots/`, `dots/.config/niri/`, `dots/.config/noctalia/`,
 - Install no software, skill, plugin or hook on the development machine, and
   change no agent setting, through any tool, without the maintainer's approval.
 - Adding `NOPASSWD`, widening sudo, Polkit or SSH access, or weakening a
-  hardening setting requires the maintainer's approval. The settings are
-  listed in `SECURITY.md`, Hardening of the Running System, and their files
-  in `etc/AGENTS.md`.
+  hardening setting requires the maintainer's approval. The settings are listed
+  in `docs/security.md`, Hardening of the Running System, and their files in
+  `etc/AGENTS.md`.
 
 ### Writing Style
 
@@ -176,11 +177,11 @@ to run under "VM test needed" in the completion report.
   `-h, --help` last, and its output from `Usage:` to the last option equal
   to the `README.md` usage block.
 - **New installed file:** check it in `validate_repository` like the existing
-  files, and add it to `ARCHITECTURE.md`.
+  files, and add it to `docs/architecture.md`.
 - **Step added, removed or reordered:** update the sequence table in
-  `ARCHITECTURE.md`.
+  `docs/architecture.md`.
 - **Encryption, SSH, sudo, Polkit, PAM, sysctl or the firewall:** update
-  `SECURITY.md`.
+  `docs/security.md`.
 
 ## Completion Report
 

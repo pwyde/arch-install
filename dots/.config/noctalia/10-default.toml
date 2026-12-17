@@ -118,7 +118,7 @@ builtin_ids = ["btop", "gtk3", "gtk4", "kcolorscheme", "kitty", "niri"]
 # Chromium reads only under /etc, so no XDG location exists for it. On the first
 # application, it asks for authentication through pkexec and creates
 # /etc/chromium/policies/managed/noctalia-color.json, owned by the user.
-# SECURITY.md describes the consequence.
+# docs/security.md describes the consequence.
 community_ids = [
   "fastfetch",
   "papirus-icons",
